@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bajwa AI Studio — AI Video &amp; Multi-Voice Studio</title>
+  <meta name="description" content="Full-stack AI video studio with OpenAI/Gemini scripting, ElevenLabs/OpenAI multi-voice Urdu & English voiceover, Runway/Kling/Replicate video generation, and FFmpeg MP4 export." />
+  <meta name="theme-color" content="#0e1013" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bajwa Studio" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobile-menu-btn" type="button" class="btn btn-icon mobile-only" aria-label="Open menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <button id="brand-home-btn" type="button" class="brand-btn">
+          <span class="brand-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </span>
+          <div>
+            <h1 class="brand-title">Bajwa AI Studio</h1>
+            <span class="brand-sub hide-sm">
+              <span id="header-status-dot" class="status-dot"></span>
+              <span id="header-status-text">Mock Fallback Mode</span>
+            </span>
+          </div>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="mode-pill">
+          <span class="hide-sm">Mode:</span>
+          <select id="mode-select" aria-label="Studio mode">
+            <option value="auto">Auto Command</option>
+            <option value="manual">Manual Pipeline</option>
+          </select>
+        </div>
+
+        <button id="pwa-install-btn" type="button" class="btn hidden" title="Install Bajwa AI Studio app">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-sm">Install</span>
+        </button>
+
+        <button id="open-api-keys-btn" type="button" class="btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4"/><path d="M18 5l2 2"/><path d="M15 8l2 2"/>
+          </svg>
+          <span class="hide-sm">API Keys</span>
+          <span id="api-key-badge" class="badge mono">0/6</span>
+        </button>
+
+        <button id="open-settings-btn" type="button" class="btn btn-icon" aria-label="Settings" title="Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" class="btn btn-icon" aria-label="Toggle theme" title="Toggle light/dark theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- BODY -->
+    <div class="studio-body">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+      <!-- LEFT SIDEBAR -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-scroll">
+          <div>
+            <p class="sidebar-section-label">Tools</p>
+            <ul id="tools-nav" class="nav-list"></ul>
+          </div>
+
+          <div>
+            <p class="sidebar-section-label">Quick Presets</p>
+            <ul id="presets-nav" class="nav-list"></ul>
+          </div>
+
+          <div>
+            <div class="sidebar-section-label">
+              <span>Recent Projects</span>
+              <button id="new-project-btn" type="button" class="btn-ghost" style="border:0;background:transparent;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer;padding:0;">+ New</button>
+            </div>
+            <ul id="recent-projects-list" class="nav-list"></ul>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="engine-card">
+            <div>
+              <strong id="sidebar-engine-title">FFmpeg + Local Mock</strong>
+              <span id="sidebar-engine-sub" class="mono">9:16 • 30 fps • 1080p</span>
+            </div>
+            <span id="sidebar-status-dot" class="status-dot"></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="workspace">
+        <div class="workspace-inner">
+          <div class="view-header">
+            <div>
+              <div class="view-title-row">
+                <h2 id="view-title" class="view-title">Command Chat (Smart)</h2>
+                <span id="active-spec-badge" class="badge mono">9:16 • 10s</span>
+                <span id="active-mode-badge" class="badge badge-warning">Mock Fallback</span>
+              </div>
+              <p id="view-subtitle" class="view-subtitle">
+                Enter a natural language prompt or speaker dialogue. Auto-assigns distinct voices, synthesizes real MP3 audio, and exports merged MP4.
+              </p>
+            </div>
+            <span id="active-project-chip" class="badge mono">Project_01.mp4</span>
+          </div>
+
+          <!-- DYNAMIC TOOL PANEL -->
+          <section id="tool-panel"></section>
+
+          <!-- SHARED PIPELINE + VIDEO PLAYER PREVIEW -->
+          <section id="shared-studio-section" class="studio-grid">
+            <!-- PIPELINE -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Live Preview &amp; Pipeline</h3>
+                  <span id="pipeline-meta" style="font-size:11.5px;color:var(--muted);">Ready to generate</span>
+                </div>
+                <button id="pipeline-run-all-btn" type="button" class="btn btn-sm">Run Full Pipeline</button>
+              </div>
+              <ol id="pipeline-steps" class="pipeline-list"></ol>
+            </div>
+
+            <!-- VIDEO PLAYER & REAL AUDIO WAVE -->
+            <div class="card">
+              <div class="card-head">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <h3 class="card-title">Video Player Preview</h3>
+                  <span id="player-ratio-badge" class="badge mono">9:16</span>
+                  <span id="player-source-badge" class="badge">Live Stage</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button id="toggle-captions-btn" type="button" class="btn btn-sm">CC</button>
+                  <button id="toggle-guides-btn" type="button" class="btn btn-sm">Guides</button>
+                  <select id="player-aspect-select" class="inline-select" style="height:28px;font-size:11.5px;" aria-label="Aspect ratio">
+                    <option value="9:16">9:16</option>
+                    <option value="16:9">16:9</option>
+                    <option value="1:1">1:1</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Viewport -->
+              <div class="player-stage-wrap">
+                <div id="player-frame" class="player-frame">
+                  <!-- Real merged MP4 video element (shown after export) -->
+                  <video id="preview-video" playsinline class="hidden"></video>
+
+                  <!-- Live image/theme preview stage (shown before final export) -->
+                  <div id="live-stage-layer" class="player-theme-bg oil">
+                    <img id="stage-img-1" alt="Uploaded image 1" class="preview-img hidden" />
+                    <img id="stage-img-2" alt="Uploaded image 2" class="preview-img hidden" style="opacity:0;transition:opacity 0.5s ease;" />
+                    <div id="stage-placeholder-art" style="margin-top:26px;">
+                      <span class="badge mono" id="stage-theme-label" style="background:rgba(0,0,0,0.45);color:#fff;border-color:rgba(255,255,255,0.2);">ORGANIC ARGAN OIL</span>
+                      <p style="font-size:11.5px;opacity:0.82;margin:8px auto 0;max-width:190px;line-height:1.35;" id="stage-hint-text">Upload Img 1 / Img 2 or click Generate to render real MP4 clips.</p>
+                    </div>
+                  </div>
+
+                  <!-- Speaker & Caption Overlays -->
+                  <div id="player-speaker-pill" class="player-speaker-pill hidden">Ayesha</div>
+                  <div id="player-caption-box" class="player-caption-box"></div>
+                  <div id="safe-zone-guide" class="safe-zone-guide hidden"></div>
+
+                  <!-- Center Play Overlay -->
+                  <button id="play-overlay-btn" type="button" class="play-overlay" aria-label="Play preview">
+                    <span class="play-overlay-circle">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Transport Controls -->
+              <div class="controls-row">
+                <button id="play-pause-btn" type="button" class="btn btn-primary btn-icon" aria-label="Play or Pause">
+                  <svg id="play-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <svg id="pause-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button id="restart-btn" type="button" class="btn btn-icon" title="Restart" aria-label="Restart">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <input id="seek-slider" type="range" min="0" max="1000" value="0" class="seek-range" aria-label="Timeline scrubber" />
+                <span id="timecode" class="mono" style="font-size:11.5px;color:var(--muted);flex-shrink:0;">00:00.0 / 00:10.0</span>
+                <button id="mute-btn" type="button" class="btn btn-icon" title="Mute/Unmute" aria-label="Mute toggle">
+                  <svg id="vol-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <svg id="vol-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                </button>
+              </div>
+
+              <!-- Real Waveform + Download MP4 -->
+              <div class="wave-export-row">
+                <div class="wave-box">
+                  <div class="wave-head">
+                    <span style="font-weight:600;">Audio Wave <span id="wave-source-tag" class="badge" style="margin-left:4px;">Pending MP3</span></span>
+                    <button id="listen-preview-btn" type="button" style="border:0;background:transparent;color:var(--accent);font-size:11.5px;font-weight:600;cursor:pointer;padding:0;">Listen Preview</button>
+                  </div>
+                  <canvas id="waveform-canvas" height="46" title="Click or drag to seek"></canvas>
+                </div>
+                <div class="export-col">
+                  <button id="download-mp4-btn" type="button" class="btn btn-primary" style="flex:1;height:40px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span id="download-label">Download MP4</span>
+                  </button>
+                  <button id="export-script-btn" type="button" class="btn btn-sm">Export Script JSON</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- REAL HIDDEN AUDIO & FILE INPUTS -->
+  <audio id="master-audio" preload="auto"></audio>
+  <audio id="line-preview-audio" preload="auto"></audio>
+  <input id="file-input-img1" type="file" accept="image/*" class="hidden" />
+  <input id="file-input-img2" type="file" accept="image/*" class="hidden" />
+
+  <!-- API KEYS MODAL -->
+  <div id="api-keys-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>API Keys &amp; Cloud Providers</h3>
+          <p>Saved securely on your local server (<code class="mono">data/config.json</code>). Blank providers automatically fall back to local mock/FFmpeg mode.</p>
+        </div>
+        <button data-close="api-keys-modal" type="button" class="btn btn-icon btn-sm" aria-label="Close">✕</button>
+      </div>
+      <div id="api-keys-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="clear-keys-btn" type="button" class="btn btn-ghost btn-danger btn-sm">Clear all keys</button>
+        <div style="display:flex;gap:8px;">
+          <button data-close="api-keys-modal" type="button" class="btn">Cancel</button>
+          <button id="save-keys-btn" type="button" class="btn btn-primary">Save Keys</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card narrow">
+      <div class="modal-head">
+        <div>
+          <h3>Studio Settings &amp; Provider Routing</h3>
+          <p>Choose preferred engines, default export specs, and multi-voice stitch timing.</p>
+        </div>
+        <button data-close="settings-modal" type="button" class="btn btn-icon btn-sm" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-grid">
+          <div class="field">
+            <label for="pref-script">Script &amp; Speaker AI</label>
+            <select id="pref-script" class="select">
+              <option value="auto">Auto (OpenAI → Gemini → Mock)</option>
+              <option value="openai">OpenAI GPT</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="mock">Local Mock Parser</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pref-tts">Voiceover Engine (TTS)</label>
+            <select id="pref-tts" class="select">
+              <option value="auto">Auto (ElevenLabs → OpenAI → Mock)</option>
+              <option value="elevenlabs">ElevenLabs Multilingual</option>
+              <option value="openai">OpenAI TTS</option>
+              <option value="mock">Mock FFmpeg MP3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pref-video">Video Engine</label>
+            <select id="pref-video" class="select">
+              <option value="auto">Auto (Runway → Kling → Replicate → FFmpeg)</option>
+              <option value="runway">Runway Gen-4 Turbo</option>
+              <option value="kling">Kling v1.6</option>
+              <option value="replicate">Replicate Video Model</option>
+              <option value="mock">Local FFmpeg Only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pref-replicate-model">Replicate Model Slug</label>
+            <input id="pref-replicate-model" type="text" class="input mono" placeholder="minimax/video-01" />
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="pref-eleven-model">ElevenLabs Model</label>
+            <input id="pref-eleven-model" type="text" class="input mono" placeholder="eleven_multilingual_v2" />
+          </div>
+          <div class="field">
+            <label for="pref-openai-tts-model">OpenAI TTS Model</label>
+            <input id="pref-openai-tts-model" type="text" class="input mono" placeholder="gpt-4o-mini-tts" />
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="set-resolution">Export Resolution</label>
+            <select id="set-resolution" class="select">
+              <option value="720p">720p HD (Fast)</option>
+              <option value="1080p">1080p Full HD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-fps">Frame Rate</label>
+            <select id="set-fps" class="select">
+              <option value="24">24 fps</option>
+              <option value="30">30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="set-gap-ms">Pause between speaker lines (<span id="set-gap-label" class="mono">280</span> ms)</label>
+          <input id="set-gap-ms" type="range" min="0" max="1000" step="40" value="280" style="accent-color:var(--primary);" />
+        </div>
+
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12.5px;">
+          <span>Burn Latin captions on FFmpeg export</span>
+          <input id="set-captions" type="checkbox" style="width:16px;height:16px;accent-color:var(--primary);" />
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12.5px;">
+          <span>Show 9:16 Reels safe-zone guides</span>
+          <input id="set-safezones" type="checkbox" style="width:16px;height:16px;accent-color:var(--primary);" />
+        </label>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--card-border);">
+          <span style="font-size:12px;color:var(--muted);">Reset projects &amp; voice library defaults</span>
+          <button id="reset-demo-btn" type="button" class="btn btn-sm btn-danger">Reset Demo</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:11.5px;color:var(--muted);">Persisted to server config</span>
+        <button id="save-settings-btn" type="button" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
